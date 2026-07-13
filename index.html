@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watchlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --font: 'Poppins', sans-serif;
+  --bg: #05050e;
+  --glass: rgba(255,255,255,0.045);
+  --glass-hover: rgba(255,255,255,0.075);
+  --glass-border: rgba(255,255,255,0.1);
+  --glass-border-hover: rgba(255,255,255,0.22);
+  --text: #eeeef5;
+  --text-dim: #9898b0;
+  --text-dimmer: #55556a;
+  --btn: rgba(255,255,255,0.1);
+  --btn-hover: rgba(255,255,255,0.16);
+  --c-purple: #9b87f5;
+  --c-pink: #f472b6;
+  --c-blue: #60a5fa;
+  --c-teal: #2dd4bf;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.scene {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+}
+.scene::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 10%, rgba(100, 60, 220, 0.28) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 90% 85%, rgba(220, 50, 140, 0.2) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 80% 10%, rgba(50, 120, 255, 0.14) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 35% at 20% 90%, rgba(30, 200, 180, 0.1) 0%, transparent 50%),
+    #05050e;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  animation: orbFloat linear infinite alternate;
+  will-change: transform;
+}
+.o1 { width:700px;height:700px;top:-200px;left:-200px;background:rgba(120,60,255,0.22);animation-duration:25s; }
+.o2 { width:550px;height:550px;bottom:-150px;right:-150px;background:rgba(240,60,160,0.18);animation-duration:32s;animation-delay:-10s; }
+.o3 { width:400px;height:400px;top:35%;left:45%;background:rgba(40,100,255,0.13);animation-duration:28s;animation-delay:-5s; }
+.o4 { width:300px;height:300px;top:60%;left:5%;background:rgba(20,200,170,0.1);animation-duration:35s;animation-delay:-18s; }
+
+@keyframes orbFloat {
+  0%   { transform: translate(0px,   0px) scale(1); }
+  25%  { transform: translate(60px, -40px) scale(1.07); }
+  50%  { transform: translate(-30px, 70px) scale(0.94); }
+  75%  { transform: translate(50px,  40px) scale(1.04); }
+  100% { transform: translate(-40px,-20px) scale(0.97); }
+}
+
+.grid-lines {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+/* noise */
+.noise {
+  position: absolute; inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+/* ─── LAYOUT ─── */
+.app {
+  position: relative; z-index: 2;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2.5rem 1.75rem 4rem;
+}
+
+/* ─── GLASS MIXIN (applied via class) ─── */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+}
+
+/* ─── HEADER ─── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.logo {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--text);
+}
+.logo em {
+  font-style: normal;
+  background: linear-gradient(120deg, var(--c-purple), var(--c-pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo-tag {
+  font-size: 0.72rem;
+  color: var(--text-dimmer);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  margin-top: 5px;
+}
+
+.stat-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 40px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: default;
+}
+.pill:hover { transform: translateY(-2px); border-color: var(--glass-border-hover); }
+.pill-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pill-count { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+
+/* ─── ADD PANEL ─── */
+.add-panel {
+  border-radius: 20px;
+  padding: 1.3rem 1.4rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+/* inner gradient tint */
+.add-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(155,135,245,0.07) 0%, rgba(244,114,182,0.04) 100%);
+  pointer-events: none;
+  border-radius: 20px;
+}
+.add-panel .row { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 0.65rem; }
+.add-panel .row:last-child { margin-bottom: 0; }
+.fld { flex: 1; min-width: 130px; }
+.fld label {
+  display: block;
+  font-size: 0.62rem;
+  color: var(--text-dimmer);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.fld input, .fld select {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.09);
+  color: var(--text);
+  padding: 0.6rem 0.9rem;
+  border-radius: 11px;
+  font-family: var(--font);
+  font-size: 0.83rem;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.fld input::placeholder { color: var(--text-dimmer); }
+.fld input:focus, .fld select:focus {
+  border-color: rgba(155,135,245,0.55);
+  background: rgba(155,135,245,0.07);
+  box-shadow: 0 0 0 3px rgba(155,135,245,0.1);
+}
+.fld select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2355556a' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  padding-right: 2rem;
+}
+.fld select option { background: #0e0e1e; }
+
+.poster-wrap-input { display: flex; gap: 0.5rem; }
+.poster-wrap-input input { flex: 1; }
+
+.upload-lbl {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 1rem;
+  background: var(--btn);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 11px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-family: var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.upload-lbl:hover { background: var(--btn-hover); border-color: var(--glass-border-hover); color: var(--text); }
+#file-input { display: none; }
+
+.add-btn {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.6rem 1.35rem;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.1);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s, transform 0.18s;
+}
+.add-btn:hover {
+  background: rgba(255,255,255,0.17);
+  border-color: rgba(255,255,255,0.28);
+  transform: translateY(-1px);
+}
+.add-btn:active { transform: translateY(0); }
+
+/* ─── FILTERS ─── */
+.filters { display: flex; gap: 0.45rem; margin-bottom: 1.75rem; flex-wrap: wrap; }
+.fbtn {
+  padding: 0.38rem 1.05rem;
+  border-radius: 30px;
+  font-size: 0.77rem;
+  font-family: var(--font);
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text-dim);
+  backdrop-filter: blur(12px);
+}
+.fbtn:hover { border-color: var(--glass-border-hover); color: var(--text); }
+.fbtn.on {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.22);
+  color: var(--text);
+  font-weight: 600;
+}
+.fdot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* ─── GRID ─── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(182px, 1fr));
+  gap: 1.1rem;
+}
+
+/* ─── CARD ─── */
+.card {
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  animation: popIn 0.38s cubic-bezier(.34,1.56,.64,1) both;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  cursor: default;
+}
+.card:hover {
+  transform: translateY(-7px) scale(1.012);
+  box-shadow: 0 24px 70px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.13);
+  border-color: rgba(255,255,255,0.18) !important;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.84) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* poster */
+.poster {
+  position: relative;
+  width: 100%;
+  padding-top: 146%;
+  background: linear-gradient(145deg, #14142a, #0d0d1e);
+  overflow: hidden;
+}
+.poster img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.card:hover .poster img { transform: scale(1.07); }
+.poster-ph {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.5rem;
+}
+.poster-ph i { font-size: 2.6rem; color: rgba(255,255,255,0.1); }
+.poster-ph span { font-size: 0.68rem; color: var(--text-dimmer); }
+/* gradient fade at bottom of poster */
+.poster-fade {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 55%;
+  background: linear-gradient(to top, rgba(8,8,20,1) 0%, rgba(8,8,20,0.5) 55%, transparent 100%);
+  pointer-events: none;
+}
+/* status badge on poster */
+.s-badge {
+  position: absolute; bottom: 8px; left: 10px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 3px 9px;
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 2;
+}
+/* hover actions */
+.p-actions {
+  position: absolute; top: 8px; right: 8px;
+  display: flex; gap: 5px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 3;
+}
+.card:hover .p-actions { opacity: 1; }
+.ic-btn {
+  width: 30px; height: 30px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(5,5,14,0.75);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--text-dim);
+  font-size: 14px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: all 0.18s;
+}
+.ic-btn:hover { background: rgba(255,255,255,0.12); color: var(--text); border-color: rgba(255,255,255,0.25); }
+.ic-btn.del:hover { background: rgba(239,68,68,0.2); color: #f87171; border-color: rgba(239,68,68,0.4); }
+
+/* card body */
+.cbody {
+  padding: 0.85rem 0.9rem 0.9rem;
+  background: rgba(255,255,255,0.03);
+}
+.ctitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 0.35rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.gtag {
+  display: inline-block;
+  font-size: 0.63rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(155,135,245,0.1);
+  border: 1px solid rgba(155,135,245,0.2);
+  color: rgba(155,135,245,0.9);
+  margin-bottom: 0.55rem;
+}
+.ssel {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text-dim);
+  font-family: var(--font);
+  font-size: 0.7rem;
+  border-radius: 8px;
+  padding: 4px 22px 4px 8px;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 24 24' fill='none' stroke='%2355556a' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  transition: border-color 0.2s;
+  margin-bottom: 0.6rem;
+}
+.ssel:focus { border-color: rgba(155,135,245,0.4); }
+.ssel option { background: #0e0e1e; }
+
+.stars { display: flex; gap: 2px; margin-bottom: 0.55rem; }
+.star {
+  background: none; border: none;
+  cursor: pointer;
+  font-size: 0.88rem;
+  padding: 0;
+  color: #f59e0b;
+  opacity: 0.18;
+  transition: opacity 0.12s, transform 0.12s;
+  line-height: 1;
+}
+.star.on { opacity: 1; }
+.star:hover { opacity: 0.75; transform: scale(1.3); }
+
+.pbar {
+  height: 2px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.pfill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.7s cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ─── EMPTY ─── */
+.empty {
+  text-align: center;
+  padding: 5rem 1rem;
+  color: var(--text-dimmer);
+}
+.empty-icon { font-size: 3rem; opacity: 0.15; margin-bottom: 1rem; display: block; }
+.empty h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-dim); margin-bottom: 0.4rem; }
+.empty p { font-size: 0.82rem; }
+
+/* ─── MODAL ─── */
+.modal-bg {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.modal-bg.open { display: flex; }
+.modal {
+  width: 90%;
+  max-width: 420px;
+  border-radius: 22px;
+  padding: 1.75rem;
+  animation: popIn 0.26s cubic-bezier(.34,1.56,.64,1);
+  position: relative;
+  overflow: hidden;
+}
+.modal::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(155,135,245,0.08), rgba(244,114,182,0.04));
+  pointer-events: none;
+}
+.modal h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1.1rem;
+  color: var(--text);
+}
+.modal input {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.09);
+  color: var(--text);
+  padding: 0.65rem 0.9rem;
+  border-radius: 11px;
+  font-family: var(--font);
+  font-size: 0.84rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  margin-bottom: 0.8rem;
+}
+.modal input:focus { border-color: rgba(155,135,245,0.5); background: rgba(155,135,245,0.07); }
+.modal input::placeholder { color: var(--text-dimmer); }
+.m-or {
+  text-align: center;
+  font-size: 0.73rem;
+  color: var(--text-dimmer);
+  margin-bottom: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.m-or::before, .m-or::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
+.m-upload {
+  width: 100%;
+  background: rgba(155,135,245,0.07);
+  border: 1px dashed rgba(155,135,245,0.3);
+  color: rgba(155,135,245,0.85);
+  padding: 0.8rem;
+  border-radius: 11px;
+  font-family: var(--font);
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 0.8rem;
+  transition: all 0.2s;
+}
+.m-upload:hover { background: rgba(155,135,245,0.13); border-color: rgba(155,135,245,0.55); }
+#modal-file { display: none; }
+.m-btns { display: flex; gap: 0.5rem; justify-content: flex-end; }
+.m-btns button {
+  padding: 0.52rem 1.2rem;
+  border-radius: 10px;
+  font-family: var(--font);
+  font-size: 0.83rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.m-cancel {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.09);
+  color: var(--text-dim);
+}
+.m-cancel:hover { background: rgba(255,255,255,0.09); color: var(--text); }
+.m-save {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: var(--text);
+  font-weight: 600;
+}
+.m-save:hover { background: rgba(255,255,255,0.17); }
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed;
+  bottom: 1.5rem; right: 1.5rem;
+  z-index: 300;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0.6rem 1.1rem;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #4ade80; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div class="scene">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="orb o4"></div>
+  <div class="grid-lines"></div>
+  <div class="noise"></div>
+</div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div>
+      <div class="logo">Vi's <em>list</em></div>
+      <div class="logo-tag" id="subtitle">0 shows tracked</div>
+    </div>
+    <div class="stat-pills" id="stat-pills"></div>
+  </header>
+
+  <!-- ADD PANEL -->
+  <div class="add-panel glass">
+    <div class="row">
+      <div class="fld" style="flex:2;min-width:170px">
+        <label>Title</label>
+        <input id="t-title" type="text" placeholder="Show title…" autocomplete="off">
+      </div>
+      <div class="fld">
+        <label>Genre</label>
+        <select id="t-genre">
+          <option value="">—</option>
+          <option>Drama</option><option>Comedy</option><option>Thriller</option>
+          <option>Sci-Fi</option><option>Fantasy</option><option>Horror</option>
+          <option>Action</option><option>Crime</option><option>Romance</option>
+          <option>Anime</option><option>Documentary</option><option>Reality</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Status</label>
+        <select id="t-status">
+          <option value="watching">Watching</option>
+          <option value="planned">Plan to watch</option>
+          <option value="done">Finished</option>
+          <option value="dropped">Dropped</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="fld" style="flex:2;min-width:200px">
+        <label>Poster</label>
+        <div class="poster-wrap-input">
+          <input id="t-poster" type="text" placeholder="Image...">
+          <label class="upload-lbl" for="file-input"><i class="ti ti-upload"></i> Upload</label>
+          <input type="file" id="file-input" accept="image/*">
+        </div>
+      </div>
+      <div class="fld" style="flex:0">
+        <label style="visibility:hidden">.</label>
+        <button class="add-btn" onclick="addShow()"><i class="ti ti-plus"></i> Add show</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters" id="filters"></div>
+
+  <!-- GRID -->
+  <div id="grid-wrap"></div>
+
+</div>
+
+<!-- POSTER MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal glass">
+    <h3>Change poster</h3>
+    <input id="modal-url" type="text" placeholder="Paste an image URL…">
+    <div class="m-or">or</div>
+    <label class="m-upload" for="modal-file"><i class="ti ti-photo"></i> Choose from device</label>
+    <input type="file" id="modal-file" accept="image/*">
+    <div class="m-btns">
+      <button class="m-cancel" onclick="closeModal()">Cancel</button>
+      <button class="m-save" onclick="saveModalPoster()">Save poster</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE TOAST -->
+<div class="toast glass" id="toast">
+  <span class="toast-dot"></span> Saved
+</div>
+
+<script>
+const STATUS = {
+  watching: { label:'Watching',      color:'#4ade80', dim:'rgba(74,222,128,0.15)'  },
+  planned:  { label:'Plan to watch', color:'#fbbf24', dim:'rgba(251,191,36,0.15)'  },
+  done:     { label:'Finished',      color:'#60a5fa', dim:'rgba(96,165,250,0.15)'  },
+  dropped:  { label:'#ef4444',      color:'#f87171', dim:'rgba(248,113,113,0.15)' },
+};
+// fix label for dropped
+STATUS.dropped.label = 'Dropped';
+
+const PROG = { watching:55, planned:0, done:100, dropped:25 };
+const KEY = 'kibi-watchlist';
+
+let shows = [], filter = 'all', editId = null, pendingB64 = null, toastTimer = null;
+
+function load() {
+  try { shows = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { shows = []; }
+  render();
+}
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(shows));
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// file inputs
+document.getElementById('file-input').addEventListener('change', function() {
+  const f = this.files[0]; if (!f) return;
+  new FileReader().onload = e => {
+    const inp = document.getElementById('t-poster');
+    inp.dataset.b64 = e.target.result;
+    inp.value = ''; inp.placeholder = '✓ Image ready';
+  }, (new FileReader()).readAsDataURL(f), (r => { r.onload = e => { const inp = document.getElementById('t-poster'); inp.dataset.b64 = e.target.result; inp.value=''; inp.placeholder='✓ Image ready'; }; r.readAsDataURL(f); })(new FileReader());
+});
+
+document.getElementById('modal-file').addEventListener('change', function() {
+  const f = this.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => { pendingB64 = e.target.result; document.getElementById('modal-url').value=''; document.getElementById('modal-url').placeholder='✓ Image ready'; };
+  r.readAsDataURL(f);
+});
+
+document.getElementById('t-title').addEventListener('keydown', e => { if (e.key === 'Enter') addShow(); });
+
+function addShow() {
+  const title = document.getElementById('t-title').value.trim();
+  if (!title) return;
+  const inp = document.getElementById('t-poster');
+  const poster = inp.dataset.b64 || inp.value.trim() || '';
+  shows.unshift({ id: Date.now(), title, genre: document.getElementById('t-genre').value, status: document.getElementById('t-status').value, rating: 0, poster });
+  save(); render();
+  document.getElementById('t-title').value = '';
+  inp.value = ''; inp.placeholder = 'https://image.tmdb.org/t/p/w500/…'; delete inp.dataset.b64;
+  document.getElementById('t-genre').value = '';
+}
+
+function delShow(id) { shows = shows.filter(s => s.id !== id); save(); render(); }
+function setStatus(id, v) { const s = shows.find(s => s.id===id); if(s){s.status=v; save(); render();} }
+function setRating(id, v) { const s = shows.find(s => s.id===id); if(s){s.rating = s.rating===v ? 0 : v; save(); render();} }
+
+function openModal(id) {
+  editId = id; pendingB64 = null;
+  document.getElementById('modal-url').value = ''; document.getElementById('modal-url').placeholder = 'Paste an image URL…';
+  document.getElementById('modal-bg').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); editId = null; pendingB64 = null; }
+function saveModalPoster() {
+  const s = shows.find(s => s.id===editId);
+  if (s) { const u = document.getElementById('modal-url').value.trim(); const p = pendingB64||u; if(p) s.poster=p; save(); render(); }
+  closeModal();
+}
+document.getElementById('modal-bg').addEventListener('click', e => { if(e.target===document.getElementById('modal-bg')) closeModal(); });
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function render() {
+  const visible = filter==='all' ? shows : shows.filter(s => s.status===filter);
+  const cnt = { all: shows.length, watching:0, planned:0, done:0, dropped:0 };
+  shows.forEach(s => cnt[s.status] = (cnt[s.status]||0)+1);
+
+  document.getElementById('subtitle').textContent = `${shows.length} show${shows.length!==1?'s':''} tracked`;
+
+  // stat pills
+  document.getElementById('stat-pills').innerHTML = Object.entries(STATUS).map(([k,v]) => `
+    <div class="pill glass">
+      <span class="pill-dot" style="background:${v.color};box-shadow:0 0 7px ${v.color}66"></span>
+      <span class="pill-count">${cnt[k]||0}</span>
+      <span style="color:var(--text-dimmer);font-size:0.68rem">${k==='done'?'done':k}</span>
+    </div>`).join('');
+
+  // filters
+  const flist = [{key:'all',label:`All  ${cnt.all}`}, ...Object.entries(STATUS).map(([k,v])=>({key:k,label:v.label,color:v.color}))];
+  document.getElementById('filters').innerHTML = flist.map(f => `
+    <button class="fbtn ${filter===f.key?'on':''}" onclick="setFilter('${f.key}')">
+      ${f.color ? `<span class="fdot" style="background:${f.color};box-shadow:0 0 6px ${f.color}88"></span>` : ''}
+      ${f.label}
+    </button>`).join('');
+
+  // grid
+  const wrap = document.getElementById('grid-wrap');
+  if (!visible.length) {
+    wrap.innerHTML = `<div class="empty"><span class="empty-icon"><i class="ti ti-device-tv"></i></span><h3>${filter==='all'?'Your watchlist is empty':'Nothing here'}</h3><p>${filter==='all'?'Add a show above to get started':'Try switching filter'}</p></div>`;
+    return;
+  }
+
+  wrap.innerHTML = `<div class="cards-grid">${visible.map((s,i) => {
+    const st = STATUS[s.status];
+    const hp = !!s.poster;
+    const stars = [1,2,3,4,5].map(n => `<button class="star ${n<=s.rating?'on':''}" onclick="setRating(${s.id},${n})">★</button>`).join('');
+    return `<div class="card glass" style="animation-delay:${i*0.045}s">
+      <div class="poster">
+        ${hp ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+        <div class="poster-ph" style="${hp?'display:none':''}"><i class="ti ti-device-tv-old"></i><span>no poster</span></div>
+        <div class="poster-fade"></div>
+        <div class="s-badge" style="background:${st.dim};color:${st.color};border:1px solid ${st.color}44">${st.label}</div>
+        <div class="p-actions">
+          <button class="ic-btn" onclick="openModal(${s.id})" title="Change poster"><i class="ti ti-photo"></i></button>
+          <button class="ic-btn del" onclick="delShow(${s.id})" title="Remove"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      <div class="cbody">
+        <div class="ctitle" title="${esc(s.title)}">${esc(s.title)}</div>
+        ${s.genre ? `<span class="gtag">${esc(s.genre)}</span>` : '<span style="display:block;height:1.4rem"></span>'}
+        <select class="ssel" onchange="setStatus(${s.id},this.value)" style="color:${st.color};border-color:${st.color}33">
+          ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${s.status===k?' selected':''}>${v.label}</option>`).join('')}
+        </select>
+        <div class="stars">${stars}</div>
+        <div class="pbar"><div class="pfill" style="width:${PROG[s.status]}%;background:${st.color};box-shadow:0 0 8px ${st.color}88"></div></div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function setFilter(f) { filter = f; render(); }
+load();
+</script>
+</body>
+</html>
